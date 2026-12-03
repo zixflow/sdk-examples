@@ -157,6 +157,19 @@ struct ContentView: View {
                             NavigationRouter.shared.activeScreen = .dashboard
                         }
                     }
+
+                    if #available(iOS 15.0, *) {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text("In-app messaging & Inbox")
+                                .font(.headline)
+                                .padding(.top, 8)
+                            NavigationLink(destination: InAppInboxView()) {
+                                Text("Open In-app & Inbox demo")
+                                    .frame(maxWidth: .infinity)
+                            }
+                            .buttonStyle(.borderedProminent)
+                        }
+                    }
                 }
                 .padding()
             }
