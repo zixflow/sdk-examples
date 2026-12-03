@@ -46,20 +46,20 @@ The home screen has an **In-app messaging & Inbox** section with three screens. 
 
 Formats served to the demo: modal, inline, tooltip and floating overlay in-app messages, and inbox messages of type `basic`, `image` and `cta`. Forms are not supported. Inbox messages and the realtime (SSE) connection are for identified users, so tap **Identify demo user** first. The SDK authenticates to the in-app service with the API key from `Config.apiKey`, the same key used for tracking; nothing else to configure.
 
-### Target the dev (or a local) service
+### Target the dev, production or a local service
 
-The SDK talks to production unless told otherwise. Pick the environment at build time:
+The SDK talks to the dev service unless told otherwise. Pick the environment at build time:
 
 | Environment | Service (queue, engine, SSE) | Renderer |
 |-------------|------------------------------|----------|
-| `PROD` (default) | `https://inapp-message.zixflow.com` | `https://inapp-renderer.zixflow.com/v1` |
-| `DEV` | `https://inapp-message.zixflow.in` | `https://inapp-renderer.zixflow.in/v1` |
+| `DEV` (default) | `https://inapp-message.zixflow.in` | `https://inapp-renderer.zixflow.in/v1` |
+| `PROD` | `https://inapp-message.zixflow.com` | `https://inapp-renderer.zixflow.com/v1` |
 | `LOCAL` | `http://localhost:8080` | the DEV renderer |
 
 ```bash
-./gradlew :app:installDebug -PzixflowInAppEnv=DEV
+./gradlew :app:installDebug -PzixflowInAppEnv=PROD
 # or, once, in local.properties (not committed):
-#   zixflow.inapp.env=DEV
+#   zixflow.inapp.env=PROD
 ```
 
 The value becomes the manifest meta-data `com.zixflow.sdk.inapp.environment`, which the SDK reads at startup (change it and rebuild). For `LOCAL` the build also enables cleartext traffic, and the service must be reachable as `localhost:8080` from the device: run `adb reverse tcp:8080 tcp:8080` for an emulator or USB device. Use an API key that belongs to a workspace on that environment.

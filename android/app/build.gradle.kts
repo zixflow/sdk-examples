@@ -8,7 +8,7 @@ plugins {
     id("com.google.gms.google-services")
 }
 
-// In-app messaging environment the SDK talks to: PROD (default), DEV or LOCAL.
+// In-app messaging environment the SDK talks to: DEV (default), PROD or LOCAL.
 // Set with `-PzixflowInAppEnv=DEV` or `zixflow.inapp.env=DEV` in local.properties.
 val localProperties = Properties().apply {
     rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
@@ -16,7 +16,7 @@ val localProperties = Properties().apply {
 val inAppEnv = (
     providers.gradleProperty("zixflowInAppEnv").orNull
         ?: localProperties.getProperty("zixflow.inapp.env")
-        ?: "PROD"
+        ?: "DEV"
     ).trim().uppercase()
 require(inAppEnv in listOf("PROD", "DEV", "LOCAL")) {
     "zixflowInAppEnv must be PROD, DEV or LOCAL (was '$inAppEnv')"

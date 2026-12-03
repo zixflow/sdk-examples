@@ -78,12 +78,12 @@ open ZixflowSdkExample.xcworkspace
 
 `pod install` rewrites `Podfile.lock` with that path; do not commit that change. SDK releases before the one that adds `MessagingInAppConfigBuilder.setEnvironment(_:)` have no such option, so this build is needed to use `Config.inAppEnvironment`.
 
-### Targeting the development service
+### Choosing the in-app service
 
-The module defaults to production (`https://inapp-message.zixflow.com`, renderer `https://inapp-renderer.zixflow.com/v1`). To test against dev, set in `Config.swift`:
+The module defaults to the development service (`https://inapp-message.zixflow.in`, renderer `https://inapp-renderer.zixflow.in/v1`). To use production, set in `Config.swift`:
 
 ```swift
-static let inAppEnvironment: GistEnvironment = .development
+static let inAppEnvironment: GistEnvironment = .production
 ```
 
 | `inAppEnvironment` | Service (queue, content, SSE) | Renderer |
