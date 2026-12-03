@@ -2,7 +2,7 @@
 // (404). Rewrite those script URLs to the matching jsDelivr UMD folder.
 ;(function () {
   var umdBase =
-    'https://cdn.jsdelivr.net/npm/@zixflow/analytics-browser@1.1.5/dist/umd/'
+    'https://cdn.jsdelivr.net/npm/@zixflow/analytics-browser@1.1.9/dist/umd/'
   var badPrefixes = [
     'https://cdp.zixflow.com/analytics-next/bundles/',
     'https://cdp.zixflow.com/v1/analytics-js/',

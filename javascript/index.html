@@ -12,7 +12,7 @@
         <h1>Zixflow Browser SDK</h1>
         <p>
           Feature demo for identify, track, page, screen, group, alias, reset,
-          and web push (@zixflow/analytics-browser via jsDelivr — no build step).
+          in-app messaging, inbox, and web push (@zixflow/analytics-browser via jsDelivr — no build step).
         </p>
       </header>
 
@@ -57,6 +57,86 @@
       </section>
 
       <section class="panel">
+        <h2>In-app messaging</h2>
+        <div class="fields">
+          <label>
+            Environment
+            <select id="inapp-env">
+              <option value="prod">prod</option>
+              <option value="dev">dev</option>
+              <option value="local">local</option>
+            </select>
+          </label>
+          <label>
+            Color scheme
+            <select id="inapp-scheme">
+              <option value="default">default (light)</option>
+              <option value="system">system (OS)</option>
+              <option value="auto">auto (page CSS)</option>
+            </select>
+          </label>
+          <label>
+            Page CSS color-scheme (for auto)
+            <select id="inapp-page-scheme">
+              <option value="">unset</option>
+              <option value="light">light</option>
+              <option value="dark">dark</option>
+            </select>
+          </label>
+          <label class="check">
+            <input type="checkbox" id="inapp-anonymous" />
+            Anonymous visitors (anonymousInApp)
+          </label>
+        </div>
+        <p class="hint">
+          Changing environment, color scheme or anonymous mode reloads the
+          page, because the plugin reads them once when the SDK loads.
+        </p>
+        <div class="grid">
+          <select id="inapp-route" aria-label="Route">
+            <option value="/home">/home</option>
+            <option value="/products">/products</option>
+            <option value="/contact/support">/contact/support</option>
+            <option value="/admin/dashboard">/admin/dashboard</option>
+          </select>
+          <button type="button" data-inapp="page">Page (route)</button>
+          <button type="button" data-inapp="dismiss" class="secondary">
+            Dismiss current message
+          </button>
+          <button type="button" id="help-button" class="secondary">Help</button>
+        </div>
+        <p class="hint">
+          <strong>Page (route)</strong> calls
+          <code>analytics.page(route)</code>, which makes the plugin poll for
+          messages whose page rules match that route. Help is a tooltip target
+          (<code>#help-button</code>).
+        </p>
+        <div id="inapp-slot" class="slot">
+          Inline slot (<code>#inapp-slot</code>): inline in-app messages render
+          here.
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Inbox</h2>
+        <div class="fields">
+          <label>
+            Topics (comma separated, empty = all)
+            <input id="inbox-topics" placeholder="offers, news" />
+          </label>
+        </div>
+        <div class="grid">
+          <button type="button" data-inapp="refresh">Refresh inbox</button>
+          <span class="count" id="inbox-count">0 total · 0 unopened</span>
+        </div>
+        <ul class="inbox" id="inbox-list"></ul>
+        <p class="hint">
+          Uses <code>analytics.inbox(...topics)</code>. The browser SDK has no
+          ready-made inbox UI, so the list is rendered by this demo.
+        </p>
+      </section>
+
+      <section class="panel">
         <h2>Log</h2>
         <div id="log"></div>
       </section>
@@ -64,7 +144,8 @@
 
     <script src="./config.js"></script>
     <script src="./cdn-path-fix.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@zixflow/analytics-browser@1.1.5/dist/umd/index.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@zixflow/analytics-browser@1.1.9/dist/umd/index.js"></script>
+    <script src="./inapp.js"></script>
     <script src="./app.js"></script>
   </body>
 </html>
