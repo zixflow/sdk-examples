@@ -14,6 +14,12 @@ const String saleRoute = '/sale';
 /// `zixflowdemo://dashboard` deeplink.
 const String dashboardRoute = '/dashboard';
 
+/// Route name for the In-app messaging demo screen.
+const String inAppRoute = '/in-app';
+
+/// Route name for the Inbox demo screen.
+const String inboxRoute = '/inbox';
+
 /// Returns the named in-app route for [deeplink] if it points at one of this
 /// demo app's own screens (`zixflowdemo://sale`, `zixflowdemo://dashboard`),
 /// or `null` if it should instead be treated as an external URL (opened via

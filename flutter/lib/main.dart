@@ -4,9 +4,12 @@ import 'package:flutter/services.dart';
 import 'package:zixflow/zixflow.dart';
 
 import 'config.dart';
+import 'inapp_demo.dart';
 import 'navigation.dart';
 import 'push_handlers.dart';
 import 'screens/dashboard_screen.dart';
+import 'screens/in_app_screen.dart';
+import 'screens/inbox_screen.dart';
 import 'screens/sale_screen.dart';
 
 Future<void> main() async {
@@ -43,9 +46,15 @@ Future<void> main() async {
     locationConfig: AppConfig.enableLocation
         ? LocationConfig(trackingMode: LocationTrackingMode.manual)
         : null,
+    // Presence of inAppConfig enables the in-app messaging + inbox module.
+    inAppConfig: AppConfig.enableInApp ? InAppConfig() : null,
   );
 
   await Zixflow.initialize(config: config);
+
+  if (AppConfig.enableInApp) {
+    InAppDemo.subscribe();
+  }
 
   if (AppConfig.enablePush && Firebase.apps.isNotEmpty) {
     await PushHandlers.initialize();
@@ -70,6 +79,8 @@ class ZixflowDemoApp extends StatelessWidget {
       routes: {
         saleRoute: (_) => const SaleScreen(),
         dashboardRoute: (_) => const DashboardScreen(),
+        inAppRoute: (_) => const InAppScreen(),
+        inboxRoute: (_) => const InboxScreen(),
       },
     );
   }
@@ -176,6 +187,14 @@ class _DemoHomePageState extends State<DemoHomePage> {
     _setStatus('Navigated to Dashboard screen (manual test)');
   }
 
+  void _openInAppScreen() {
+    navigatorKey.currentState?.pushNamed(inAppRoute);
+  }
+
+  void _openInboxScreen() {
+    navigatorKey.currentState?.pushNamed(inboxRoute);
+  }
+
   @override
   Widget build(BuildContext context) {
     final actions = <({String label, VoidCallback onPressed})>[
@@ -192,6 +211,8 @@ class _DemoHomePageState extends State<DemoHomePage> {
         label: 'Open Dashboard Screen (manual test)',
         onPressed: _openDashboardScreen
       ),
+      (label: 'In-app messaging demo', onPressed: _openInAppScreen),
+      (label: 'Inbox demo', onPressed: _openInboxScreen),
     ];
 
     return Scaffold(

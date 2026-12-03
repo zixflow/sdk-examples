@@ -19,4 +19,12 @@ class AppConfig {
   /// Placeholder token for the Register Device Token demo button.
   /// Replace with a real FCM token after Firebase setup (see README).
   static const String demoDeviceToken = 'demo-fcm-device-token';
+
+  /// Enables the in-app messaging + inbox module (`InAppConfig`).
+  /// Or run with `--dart-define=ENABLE_INAPP=false`.
+  static const bool enableInApp = true;
+
+  /// Element id the inline message placeholder listens on. It must match the
+  /// element id set on the inline message in the Zixflow dashboard.
+  static const String inlineElementId = 'demo-inline';
 }
