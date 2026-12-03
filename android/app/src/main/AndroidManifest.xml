@@ -14,7 +14,13 @@
         android:label="@string/app_name"
         android:roundIcon="@drawable/ic_launcher_foreground"
         android:supportsRtl="true"
+        android:usesCleartextTraffic="${usesCleartextTraffic}"
         android:theme="@style/Theme.ZixflowSdkExample">
+        <!-- In-app messaging service the SDK targets: PROD (default), DEV or LOCAL.
+             Set via -PzixflowInAppEnv=DEV (see README). -->
+        <meta-data
+            android:name="com.zixflow.sdk.inapp.environment"
+            android:value="${zixflowInAppEnv}" />
         <!-- Applied whenever a push doesn't set android:notification.icon/color explicitly. -->
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"
@@ -41,6 +47,19 @@
             android:theme="@style/Theme.ZixflowSdkExample" />
         <activity
             android:name=".DashboardActivity"
+            android:exported="false"
+            android:theme="@style/Theme.ZixflowSdkExample" />
+
+        <activity
+            android:name=".InAppDemoActivity"
+            android:exported="false"
+            android:theme="@style/Theme.ZixflowSdkExample" />
+        <activity
+            android:name=".InboxDemoActivity"
+            android:exported="false"
+            android:theme="@style/Theme.ZixflowSdkExample" />
+        <activity
+            android:name=".InboxUiActivity"
             android:exported="false"
             android:theme="@style/Theme.ZixflowSdkExample" />
 

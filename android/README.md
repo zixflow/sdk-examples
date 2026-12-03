@@ -34,6 +34,53 @@ Then uncomment the Google Services plugin lines in `build.gradle.kts` files (see
 
 Init enables `ModuleMessagingPushFCM` and `ModuleLocation` when `Config.enableOptionalModules` is true (default). Push action buttons are wired via `MessagingPushModuleConfig.setNotificationCallback` → `PushActionButtons.attach` (parses `action_buttons`, `NotificationCompat.addAction`) and `NotificationActionReceiver` (tracks Opened then `Push Notification Action Clicked`).
 
+## In-app messaging and Inbox
+
+The home screen has an **In-app messaging & Inbox** section with three screens. They use the `messaging-in-app` and `messaging-inbox` modules; `ModuleMessagingInApp` is registered in `MainApplication` with an `InAppEventListener` and an `InboxEventListener`, and every event is written to the on-screen log (`DemoLog`) and to Logcat (tag `ZixflowDemo`).
+
+| Screen | What it shows |
+|--------|---------------|
+| **In-app messaging demo** | Environment line; identify / anonymous visitor (`clearIdentify`, shows `userId` and `anonymousId`); `screen(route)` for page-targeted messages; **Dismiss current message** (`dismissMessage`); light / dark / auto (`setColorScheme`); an `InlineInAppMessageView` placeholder with `elementId="demo-inline"`; live log of shown, dismissed, error and action (name + value) events |
+| **Inbox demo (API)** | `NotificationInbox`: message list (type, topics, opened state, sent time), total and unopened counts, topic filter, fetch, mark opened / unopened, delete, track click |
+| **Inbox UI (bell + sheet)** | The SDK's ready-made Compose inbox (`NotificationInboxOverlay`) hosted in a `ComposeView`. The bell only shows when the workspace has the inbox enabled and the user has messages |
+
+Formats served to the demo: modal, inline, tooltip and floating overlay in-app messages, and inbox messages of type `basic`, `image` and `cta`. Forms are not supported. Inbox messages and the realtime (SSE) connection are for identified users, so tap **Identify demo user** first. The SDK authenticates to the in-app service with the API key from `Config.apiKey`, the same key used for tracking; nothing else to configure.
+
+### Target the dev (or a local) service
+
+The SDK talks to production unless told otherwise. Pick the environment at build time:
+
+| Environment | Service (queue, engine, SSE) | Renderer |
+|-------------|------------------------------|----------|
+| `PROD` (default) | `https://inapp-message.zixflow.com` | `https://inapp-renderer.zixflow.com/v1` |
+| `DEV` | `https://inapp-message.zixflow.in` | `https://inapp-renderer.zixflow.in/v1` |
+| `LOCAL` | `http://localhost:8080` | the DEV renderer |
+
+```bash
+./gradlew :app:installDebug -PzixflowInAppEnv=DEV
+# or, once, in local.properties (not committed):
+#   zixflow.inapp.env=DEV
+```
+
+The value becomes the manifest meta-data `com.zixflow.sdk.inapp.environment`, which the SDK reads at startup (change it and rebuild). For `LOCAL` the build also enables cleartext traffic, and the service must be reachable as `localhost:8080` from the device: run `adb reverse tcp:8080 tcp:8080` for an emulator or USB device. Use an API key that belongs to a workspace on that environment.
+
+### Publish the SDK locally first
+
+The example resolves the SDK from `mavenLocal()` with version `local`. From the SDK repository (`zixflow-android`) publish the modules it uses:
+
+```bash
+IS_DEVELOPMENT=true ./gradlew publishToMavenLocal
+```
+
+This publishes every module as `com.zixflow.com.android:<artifact>:local`, including `messaging-in-app` and `messaging-inbox`. Requires JDK 17+. Then build the example with `./gradlew :app:assembleDebug` (it also needs a `google-services.json`, see Optional: push / Firebase above).
+
+### What to expect
+
+1. Open **In-app messaging demo**, tap **Identify demo user**, then **Screen(route)** with a route that a campaign targets.
+2. A modal, tooltip or floating overlay appears; the log shows `SHOWN`, then `ACTION` (with name and value) on a tap and `DISMISSED` on close. The inline message renders inside the framed placeholder when one targets `demo-inline`.
+3. In **Inbox demo (API)** tap **Fetch messages**; select a message and use mark opened / unopened, delete or track click, and watch the counts change.
+4. **Inbox UI** shows the bell with its unread badge; tapping it opens the message sheet.
+
 ## Verify
 
 1. Tap **Identify**, then **Track** / **Screen**.
