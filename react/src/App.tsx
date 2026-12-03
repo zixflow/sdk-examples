@@ -5,8 +5,14 @@ import {
   unsubscribeFromPush,
   type Analytics,
 } from '@zixflow/analytics-browser'
+import InAppPanel from './InAppPanel'
+import { inAppIntegration, loadInAppConfig } from './inapp'
 
 const writeKey = import.meta.env.VITE_ZIXFLOW_WRITE_KEY
+
+// Load once: React StrictMode runs effects twice in dev, and every extra load
+// would register another in-app plugin that reports each message event again.
+let sdkLoad: ReturnType<typeof AnalyticsBrowser.load> | undefined
 
 function postUserIdToServiceWorker(userId: string) {
   if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
@@ -22,6 +28,10 @@ export default function App() {
   const [ready, setReady] = useState(false)
   const [lines, setLines] = useState<string[]>([])
   const analyticsRef = useRef<Analytics | null>(null)
+  const [loadedAnalytics, setLoadedAnalytics] = useState<Analytics | null>(
+    null
+  )
+  const [inAppConfig] = useState(loadInAppConfig)
   const logElRef = useRef<HTMLDivElement>(null)
 
   const log = useCallback((message: string) => {
@@ -46,9 +56,10 @@ export default function App() {
 
     void (async () => {
       try {
-        const [analytics] = await AnalyticsBrowser.load(
+        const [analytics] = await (sdkLoad ??= AnalyticsBrowser.load(
           { writeKey },
           {
+            integrations: inAppIntegration(inAppConfig, log),
             webPush: {
               enabled: true,
               swUrl: '/sw.js',
@@ -60,11 +71,12 @@ export default function App() {
               },
             },
           }
-        )
+        ))
 
         if (cancelled) return
 
         analyticsRef.current = analytics
+        setLoadedAnalytics(analytics)
         setStatus(`Loaded · write key …${writeKey.slice(-6)} · webPush`)
         log('SDK loaded with webPush (swUrl=/sw.js, autoSubscribe=false)')
         setReady(true)
@@ -79,7 +91,7 @@ export default function App() {
     return () => {
       cancelled = true
     }
-  }, [log])
+  }, [log, inAppConfig])
 
   const identify = useCallback(async () => {
     const analytics = analyticsRef.current
@@ -177,7 +189,8 @@ export default function App() {
       <header>
         <h1>Zixflow React SDK</h1>
         <p>
-          Vite demo: identify, track, page, and web push with action buttons.
+          Vite demo: identify, track, page, in-app messaging, inbox, and web push
+          with action buttons.
         </p>
       </header>
 
@@ -197,6 +210,12 @@ export default function App() {
           </button>
         </div>
       </section>
+
+      <InAppPanel
+        analytics={loadedAnalytics} 
+        config={inAppConfig}
+        log={log}
+      />
 
       <section className="panel">
         <h2>Web push</h2>
