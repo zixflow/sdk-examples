@@ -9,10 +9,12 @@ Docs: [Quick Start](https://docs.zixflow.com/documentation/sdk/react-native/quic
 | Path | Purpose |
 |------|---------|
 | `App.tsx` | Demo UI and all `Zixflow.*` calls |
-| `src/config.ts` | API key and `ZixflowConfig` |
+| `src/config.ts` | API key and `ZixflowConfig` (including the `inApp` module) |
+| `src/components/InAppScreen.tsx`, `InboxScreen.tsx` | In-app messaging and Inbox demo screens |
+| `src/inappDemo.ts` | In-app / inbox event listeners and the shared log |
 | `src/pushActions.ts` | `parseActionButtons` / `trackActionClick` helpers |
 | `native-snippets/` | Critical Android/iOS integration snippets |
-| `package.json` | Depends on `zixflow-reactnative@^1.1.3` |
+| `package.json` | Depends on `zixflow-reactnative@^1.1.6` |
 
 This repo ships **JavaScript/TypeScript source** plus native snippets. Generate `android/` and `ios/` with the React Native CLI (steps below).
 
@@ -117,6 +119,49 @@ npm run android  # emulator or device
 3. Tap **Identify**, then **Track** and **Screen**.
 4. Confirm events for `user-123` / `user@example.com` in the Zixflow dashboard.
 5. For push: install `android/app/google-services.json`, rebuild, use a **physical device** when possible, then **Identify** → **Request push permission** → **Get registered token**.
+
+## In-app messaging and Inbox
+
+The home screen has an **In-app messaging & Inbox** section with two buttons, **In-app messaging** and **Inbox**. Both screens end with a log showing what the SDK reported.
+
+Requires `zixflow-reactnative@^1.1.6` (the version in `package.json`). Version 1.1.3 predates the native SDK fixes the plugin shipped in 1.1.5 / 1.1.6.
+
+### Configuration
+
+All in `src/config.ts` (same place as the API key):
+
+- `ENABLE_INAPP` (default `true`): `buildZixflowConfig()` passes `inApp: { colorScheme }` to `Zixflow.initialize`. The presence of `inApp` is what enables the module.
+- `INAPP_COLOR_SCHEME` (default `ZixflowColorScheme.Auto`): initial color scheme (`Auto`, `Light` or `Dark`).
+- `INLINE_ELEMENT_ID` (default `demo-inline`): must match the element id of the inline message in the Zixflow dashboard.
+- **Authentication:** the in-app module reuses `ZIXFLOW_API_KEY`; there is no separate key. Never commit a real key.
+- **Dev vs prod service:** the React Native plugin has no host or environment option for in-app. The in-app service URL is compiled into the native SDKs the plugin depends on.
+
+> **The native SDKs inside the plugin must be a release that contains the new prod in-app service URLs** (`https://inapp-message.zixflow.com` for the queue, SSE and endpoint, and `https://inapp-renderer.zixflow.com/v1` for the renderer). With an older release nothing will arrive, even though the app builds and initialises. Check the plugin's changelog for the native SDK versions it pins.
+
+### In-app messaging screen
+
+| Control | SDK call |
+|---------|----------|
+| Route field, preset buttons and **Send screen() for route** | `Zixflow.screen(route)`; page/route-targeted messages are matched against this route |
+| **Dismiss current message** | `Zixflow.inAppMessaging.dismissMessage()` |
+| **Auto / Light / Dark** | `Zixflow.inAppMessaging.setColorScheme(...)` |
+| **Identify** / **Go anonymous** | `identify()` / `clearIdentify()`. With nobody identified the visitor is anonymous and receives anonymous broadcasts |
+| Inline placeholder (dashed box) | `<InlineInAppMessageView elementId={INLINE_ELEMENT_ID} />`. It stays collapsed until an inline message targets its element id |
+| Log | `Zixflow.inAppMessaging.registerEventsListener`, attached once after initialize (`src/inappDemo.ts`) |
+
+The log shows `in-app shown`, `in-app dismissed`, `in-app error` and `in-app action` (with the action name and value). Taps inside the inline view are logged as `inline action`.
+
+### Inbox screen
+
+Uses `Zixflow.inAppMessaging.inbox()`. It shows the total and unopened counts and, per message, the type, topics, opened state and sent time. Buttons: **Mark opened / unopened** (`markMessageOpened` / `markMessageUnopened`), **Track click** (`trackMessageClicked`, with a demo action name) and **Delete** (`markMessageDeleted`). The topic field filters with `getMessages(topic)` and `subscribeToMessages(listener, topic)`; the list also updates live. The **SDK inbox UI** switch shows the ready-made `NotificationInboxBellView` and `NotificationInboxView`; their events (shown, opened, dismissed, action) are written to the log through `registerInboxEventListener`.
+
+### What messages to expect
+
+Run the app, tap **Identify** (or leave the visitor anonymous), open **In-app messaging** and send `screen()` for a route a campaign targets.
+
+- In-app formats: modal, tooltip, floating overlay (shown by the SDK) and inline (shown in the placeholder). Forms are not supported.
+- Inbox types: `basic`, `image`, `cta` (open **Inbox**; use **Reload** or the live updates).
+- Inbox messages and targeted in-app messages need an identified user; anonymous visitors only get live anonymous broadcasts.
 
 ## Push and location
 
