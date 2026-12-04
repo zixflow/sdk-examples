@@ -23,4 +23,19 @@ class AppConfig {
   );
 
   static const String demoDeviceToken = 'demo-fcm-device-token';
+
+  /// Enables the in-app messaging + inbox module (`InAppConfig` in
+  /// `ZixflowConfig`). Override with `--dart-define=ENABLE_INAPP=false`.
+  static const bool enableInApp = bool.fromEnvironment(
+    'ENABLE_INAPP',
+    defaultValue: true,
+  );
+
+  /// Element id the inline message placeholder listens on. It must match the
+  /// element id set on the inline message in the Zixflow dashboard.
+  /// Override with `--dart-define=ZIXFLOW_INLINE_ELEMENT_ID=...`.
+  static const String inlineElementId = String.fromEnvironment(
+    'ZIXFLOW_INLINE_ELEMENT_ID',
+    defaultValue: 'demo-inline',
+  );
 }

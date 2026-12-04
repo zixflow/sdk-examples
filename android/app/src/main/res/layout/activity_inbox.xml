@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="20dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Inbox"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/inboxHint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingTop="4dp"
+            android:textSize="12sp"
+            android:text="Inbox messages are delivered to identified users. Identify a user on the In-app screen first." />
+
+        <TextView
+            android:id="@+id/inboxCounts"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingTop="12dp"
+            android:textStyle="bold"
+            android:text="Total: 0 · Unopened: 0" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <EditText
+                android:id="@+id/topicInput"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:hint="topic (empty = all)"
+                android:inputType="text" />
+
+            <Button android:id="@+id/btnApplyTopic" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Filter" />
+        </LinearLayout>
+
+        <Button android:id="@+id/btnRefresh" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Fetch messages" />
+
+        <TextView
+            android:id="@+id/selectedLabel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingTop="12dp"
+            android:text="Tap a message to select it" />
+
+        <Button android:id="@+id/btnMarkOpened" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Mark opened" />
+        <Button android:id="@+id/btnMarkUnopened" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Mark unopened" />
+        <Button android:id="@+id/btnDelete" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Delete" />
+        <Button android:id="@+id/btnTrackClick" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Track click (demo_action)" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingTop="16dp"
+            android:text="Messages"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:id="@+id/messageList"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Event log"
+            android:textStyle="bold"
+            android:paddingTop="16dp" />
+
+        <TextView
+            android:id="@+id/inboxLog"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingTop="4dp"
+            android:textIsSelectable="true"
+            android:textSize="11sp"
+            android:fontFamily="monospace" />
+    </LinearLayout>
+</ScrollView>

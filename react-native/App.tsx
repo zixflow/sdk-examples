@@ -16,11 +16,15 @@ import {
 
 import { ActionButton } from './src/components/ActionButton';
 import { DashboardScreen } from './src/components/DashboardScreen';
+import { InAppScreen } from './src/components/InAppScreen';
+import { InboxScreen } from './src/components/InboxScreen';
 import { SaleScreen } from './src/components/SaleScreen';
 import {
   buildZixflowConfig,
+  ENABLE_INAPP,
   isApiKeyConfigured,
 } from './src/config';
+import { startInAppListeners } from './src/inappDemo';
 import {
   getCurrentScreen,
   navigate,
@@ -77,6 +81,9 @@ export default function App() {
         await Zixflow.initialize(config);
         setInitialized(true);
         appendLog('Zixflow SDK initialized');
+        if (ENABLE_INAPP) {
+          startInAppListeners();
+        }
         await PushHandlers.initialize();
         setFcmToken(PushHandlers.fcmToken);
         setCustomHandlingEnabled(await PushHandlers.isCustomHandlingEnabled());
@@ -257,6 +264,13 @@ export default function App() {
     return <DashboardScreen onBack={() => navigate('home')} />;
   }
 
+  if (screen === 'inapp') {
+    return <InAppScreen onBack={() => navigate('home')} />;
+  }
+  if (screen === 'inbox') {
+    return <InboxScreen onBack={() => navigate('home')} />;
+  }
+
   return (
     <ScrollView
       contentContainerStyle={styles.container}
@@ -410,6 +424,21 @@ export default function App() {
             label="Open Dashboard screen"
             onPress={() => navigate('dashboard')}
           />
+        </View>
+      </Section>
+
+      <Section title="In-app messaging & Inbox">
+        <Text style={styles.hint}>
+          Page-targeted modal / inline / tooltip / overlay messages, event
+          log, color scheme, and the notification inbox. Requires the SDK to
+          be initialized with an API key.
+        </Text>
+        <View style={styles.grid}>
+          <ActionButton
+            label="In-app messaging"
+            onPress={() => navigate('inapp')}
+          />
+          <ActionButton label="Inbox" onPress={() => navigate('inbox')} />
         </View>
       </Section>
 

@@ -4,7 +4,7 @@
  * including notifee background event handlers) call `navigate()`; `App.tsx`
  * subscribes to render the corresponding screen.
  */
-export type ScreenName = 'home' | 'sale' | 'dashboard';
+export type ScreenName = 'home' | 'sale' | 'dashboard' | 'inapp' | 'inbox';
 
 type Listener = (screen: ScreenName) => void;
 

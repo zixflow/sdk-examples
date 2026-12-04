@@ -84,5 +84,16 @@
 
         <Button android:id="@+id/btnOpenSale" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Open Sale screen" />
         <Button android:id="@+id/btnOpenDashboard" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Open Dashboard screen" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="In-app messaging &amp; Inbox"
+            android:textStyle="bold"
+            android:paddingTop="16dp" />
+
+        <Button android:id="@+id/btnOpenInApp" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="In-app messaging demo" />
+        <Button android:id="@+id/btnOpenInbox" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Inbox demo (API)" />
+        <Button android:id="@+id/btnOpenInboxUi" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Inbox UI (bell + sheet)" />
     </LinearLayout>
 </ScrollView>

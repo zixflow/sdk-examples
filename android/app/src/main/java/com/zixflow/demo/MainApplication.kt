@@ -3,6 +3,8 @@ package com.zixflow.demo
 import android.app.Application
 import androidx.core.app.NotificationCompat
 import com.zixflow.location.ModuleLocation
+import com.zixflow.messaginginapp.MessagingInAppModuleConfig
+import com.zixflow.messaginginapp.ModuleMessagingInApp
 import com.zixflow.messagingpush.MessagingPushModuleConfig
 import com.zixflow.messagingpush.ModuleMessagingPushFCM
 import com.zixflow.messagingpush.data.communication.ZixflowPushNotificationCallback
@@ -23,6 +25,14 @@ class MainApplication : Application() {
             .autoTrackActivityScreens(true)
             .trackApplicationLifecycleEvents(true)
             .logLevel(ZixflowLogLevel.DEBUG)
+
+        // In-app messaging + inbox: lifecycle and inbox events are written to DemoLog and
+        // shown on the In-app / Inbox demo screens.
+        val inAppConfig = MessagingInAppModuleConfig.Builder()
+            .setEventListener(DemoInAppEventListener())
+            .setInboxEventListener(DemoInboxEventListener())
+            .build()
+        builder.addZixflowModule(ModuleMessagingInApp(inAppConfig))
 
         if (Config.enableOptionalModules) {
             val pushConfig = MessagingPushModuleConfig.Builder()

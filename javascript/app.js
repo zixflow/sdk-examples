@@ -42,11 +42,13 @@
       return fromUmd
     }
     return import(
-      'https://cdn.jsdelivr.net/npm/@zixflow/analytics-browser@1.1.5/+esm'
+      'https://cdn.jsdelivr.net/npm/@zixflow/analytics-browser@1.1.9/+esm'
     )
   }
 
-  const initOptions = {}
+  const initOptions = {
+    integrations: window.ZixflowInApp.integrations(),
+  }
   if (!isFileOrigin) {
     initOptions.webPush = {
       enabled: true,
@@ -64,6 +66,7 @@
     const [instance] = await AnalyticsBrowser.load({ writeKey }, initOptions)
     analytics = instance
     window.analytics = analytics
+    window.ZixflowInApp.attach(analytics)
 
     await analytics.page()
 
@@ -71,7 +74,7 @@
       'Loaded with write key …' +
       writeKey.slice(-6) +
       (isFileOrigin ? ' (jsDelivr · file://)' : ' (jsDelivr + webPush)')
-    log('SDK loaded from @zixflow/analytics-browser@1.1.5')
+    log('SDK loaded from @zixflow/analytics-browser@1.1.9')
     if (isFileOrigin) {
       log('file:// origin: web push disabled (needs http://localhost or HTTPS)')
     }

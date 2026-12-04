@@ -48,6 +48,71 @@ Send a test push with `aps.category` = `ZX_2BTN` and an `action_buttons` JSON ar
 | Flush | `flush` |
 | Clear identify / Reset | Logout helpers |
 | Device token | `registeredDeviceToken` |
+| In-app messages and Inbox | See [In-app messaging & Inbox](#in-app-messaging--inbox) |
+
+## In-app messaging & Inbox
+
+Open **In-app messaging & Inbox → Open In-app & Inbox demo** on the home screen (iOS 15+). The code is in `InAppDemo.swift` (listeners and log) and `InAppInboxView.swift` (screen). The push/identify/track demo is unchanged.
+
+### Setup
+
+1. The `Podfile` adds `ZixflowMessagingInApp` (messages) and `ZixflowMessagingInbox` (bell / list UI). Run `pod install` as above.
+2. `AppDelegate` initializes the module right after `Zixflow.initialize`, using the same API key. There is no separate key for in-app: the SDK sends the key you gave `SDKConfigBuilder(apiKey:)` as `Authorization: Bearer <key>` on every in-app, inbox and SSE request.
+3. Set your API key in `Config.apiKey` (placeholder `YOUR_API_KEY`; never commit a real key).
+
+### Pointing the example at a local SDK build
+
+`Podfile` resolves the Zixflow pods from `../../zixflow-ios` (a folder next to this repo that holds the `Zixflow*.podspec` files and their built XCFrameworks). To use another checkout, such as a sibling `zixflow-ios-fresh` folder, set `ZIXFLOW_IOS_PATH`; every Zixflow pod, including the internal ones, then comes from that folder:
+
+```bash
+# 1. In the SDK checkout, build the XCFrameworks and put them next to the podspecs (untracked, do not commit)
+cd ../../zixflow-ios-fresh   # your SDK checkout
+./scripts/build-xcframework.sh
+cp -R build/xcframeworks/*.xcframework .
+
+# 2. In this example
+cd -   # back to this example's ios/ folder
+ZIXFLOW_IOS_PATH=../../zixflow-ios-fresh pod install
+open ZixflowSdkExample.xcworkspace
+```
+
+`pod install` rewrites `Podfile.lock` with that path; do not commit that change. SDK releases before the one that adds `MessagingInAppConfigBuilder.setEnvironment(_:)` have no such option, so this build is needed to use `Config.inAppEnvironment`.
+
+### Choosing the in-app service
+
+The module defaults to the development service (`https://inapp-message.zixflow.in`, renderer `https://inapp-renderer.zixflow.in/v1`). To use production, set in `Config.swift`:
+
+```swift
+static let inAppEnvironment: GistEnvironment = .production
+```
+
+| `inAppEnvironment` | Service (queue, content, SSE) | Renderer |
+|---|---|---|
+| `.production` | `https://inapp-message.zixflow.com` | `https://inapp-renderer.zixflow.com/v1` |
+| `.development` | `https://inapp-message.zixflow.in` | `https://inapp-renderer.zixflow.in/v1` |
+| `.local` | `http://localhost:8080` | the dev renderer |
+
+Use an API key from the **dev** workspace for `.development` / `.local`, and send the test messages from that workspace. The identify / track events still go to the CDP host the SDK is configured with.
+
+### How to run
+
+1. Run the app and open the demo screen. Tap **Identify as inapp-demo-user**: inbox and the live stream need an identified user. Anonymous visitors only get broadcast messages (use **Back to anonymous (reset)** to try that).
+2. Send messages from the dashboard to that user: modal, inline (`elementId` `inline`), tooltip, floating overlay; inbox types `basic`, `image`, `cta`.
+3. For page-targeted messages, tap **Send screen** (or `home` / `sale` / `dashboard`) so the route matches the campaign's page rule.
+
+### What to expect
+
+| Part | Behaviour |
+|------|-----------|
+| Event log | `shown`, `dismissed`, `error` (with reason and detail), and `action` (action name and value) for each message; inbox shown / opened / dismissed / action too. The top line is the latest status. |
+| Dismiss current message | `MessagingInApp.shared.dismissMessage()` |
+| Colour scheme | Light / Dark / Auto, applied with `setColorScheme` |
+| Inline slot | The dashed box holds `InlineMessage(elementId: "inline")`; it stays empty until a message targets that element |
+| Inbox list | Type, topics, opened state, sent time, with total and unopened counts from the SDK's change listener |
+| Inbox actions | Mark opened / unopened, delete, track click (`demo_click`), and a topic filter (`getMessages(topic:)`) |
+| Ready-made UI | The bell in the navigation bar opens `NotificationInboxView` in a sheet; **Floating bell overlay** (iOS 16+) shows `NotificationInboxOverlay` |
+
+Forms are not supported.
 
 ## Verify
 

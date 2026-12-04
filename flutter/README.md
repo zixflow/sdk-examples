@@ -75,6 +75,47 @@ SDK initialization (in `lib/main.dart`) enables optional **location** (`Location
 3. Open the Zixflow dashboard and confirm events for `user@example.com`.
 4. Enable debug logging (`LogLevel.debug` is set in `main.dart`) and watch console output.
 
+## In-app messaging and Inbox
+
+The home screen has two extra buttons, **In-app messaging demo** and **Inbox demo**. Both screens end with a log showing what the SDK reported.
+
+Requires `zixflow: ^1.1.9` (the version in `pubspec.yaml`). Earlier versions have the same Dart API, but 1.1.9 is the first that only starts the in-app module when `inAppConfig` is passed.
+
+### Configuration
+
+- **Enable the module:** `main.dart` passes `inAppConfig: InAppConfig()` to `ZixflowConfig`. It is on by default; turn it off with `--dart-define=ENABLE_INAPP=false` (or `AppConfig.enableInApp` in `lib/config.dart`).
+- **Authentication:** the module reuses the API key you already pass (`--dart-define=ZIXFLOW_API_KEY=...`). There is no separate key. Never commit a real key.
+- **Inline element id:** `--dart-define=ZIXFLOW_INLINE_ELEMENT_ID=my-slot` (default `demo-inline`) must match the element id of the inline message in the dashboard.
+- **Dev vs prod service:** the Flutter plugin has no host or environment option for in-app. The in-app service URL is compiled into the native SDKs (Android `messaging-in-app`, iOS `ZixflowMessagingInApp`) that the plugin depends on.
+
+> **The native SDKs inside the plugin must be a release that contains the new prod in-app service URLs** (`https://inapp-message.zixflow.com` for the queue, SSE and endpoint, and `https://inapp-renderer.zixflow.com/v1` for the renderer). With an older release nothing will arrive, even though the app builds and initialises. Check the plugin's CHANGELOG for the native SDK versions it pins.
+
+### In-app messaging demo
+
+| Control | SDK call |
+|---------|----------|
+| Route field, preset chips and **Send screen() for route** | `Zixflow.instance.screen(title: route)`; page/route-targeted messages are matched against this route |
+| **Dismiss current message** | `Zixflow.inAppMessaging.dismissMessage()` |
+| **Identify** / **Go anonymous** | `identify()` / `clearIdentify()`. With nobody identified the visitor is anonymous and receives anonymous broadcasts |
+| Inline placeholder (bordered box) | `InlineInAppMessageView(elementId: ...)`. It stays collapsed until an inline message targets its element id |
+| Log | `Zixflow.inAppMessaging.subscribeToEventsListener`, attached once in `main.dart` (`lib/inapp_demo.dart`) |
+
+The log shows `in-app shown`, `in-app dismissed`, `in-app error` and `in-app action` (with the action name and value). Taps inside the inline view are logged as `inline action`.
+
+The Flutter plugin does not expose an in-app color scheme setting or an anonymous-visitor switch, so the demo does not offer them.
+
+### Inbox demo
+
+Uses `Zixflow.inAppMessaging.inbox`. It shows the total and unopened counts and, per message, the type, topics, opened state and sent time. Buttons: **Mark opened / unopened** (`markMessageOpened` / `markMessageUnopened`), **Track click** (`trackMessageClicked`, with a demo action name) and **Delete** (`markMessageDeleted`). The topic field filters with `getMessages(topic:)` and `messages(topic:)`; the list also updates live from the `messages()` stream. The plugin has no ready-made inbox UI, so the list is built in `lib/screens/inbox_screen.dart`.
+
+### What messages to expect
+
+Run the app, tap **Identify** (or leave the visitor anonymous), open **In-app messaging demo** and send `screen()` for a route a campaign targets.
+
+- In-app formats: modal, tooltip, floating overlay (shown by the SDK) and inline (shown in the placeholder). Forms are not supported.
+- Inbox types: `basic`, `image`, `cta` (open **Inbox demo**; pull in changes with the reload button).
+- Inbox messages and targeted in-app messages need an identified user; anonymous visitors only get live anonymous broadcasts.
+
 ## Optional: Push notifications (Firebase + action buttons)
 
 Core analytics works without Firebase. For push with action buttons:

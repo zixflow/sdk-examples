@@ -1,6 +1,7 @@
 import UIKit
 import UserNotifications
 import ZixflowDataPipelines
+import ZixflowMessagingInApp
 import ZixflowMessagingPushAPN
 import ZixflowLocation
 
@@ -31,6 +32,16 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
         }
 
         Zixflow.initialize(withConfig: config)
+
+        // In-app messaging + inbox reuse the API key given to Zixflow above. See InAppInboxView.
+        MessagingInApp.initialize(
+            withConfig: MessagingInAppConfigBuilder()
+                .setEnvironment(Config.inAppEnvironment)
+                .setColorScheme(.auto)
+                .build()
+        )
+        MessagingInApp.shared.setEventListener(InAppDemoListener.shared)
+        MessagingInApp.shared.setInboxEventListener(InboxDemoListener.shared)
 
         if Config.enableOptionalModules {
             MessagingPushAPN.initialize(

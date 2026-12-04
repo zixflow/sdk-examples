@@ -146,6 +146,18 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(this, DashboardActivity::class.java))
         }
 
+        findViewById<Button>(R.id.btnOpenInApp).setOnClickListener {
+            startActivity(Intent(this, InAppDemoActivity::class.java))
+        }
+
+        findViewById<Button>(R.id.btnOpenInbox).setOnClickListener {
+            startActivity(Intent(this, InboxDemoActivity::class.java))
+        }
+
+        findViewById<Button>(R.id.btnOpenInboxUi).setOnClickListener {
+            startActivity(Intent(this, InboxUiActivity::class.java))
+        }
+
         startTokenPolling()
 
         handlePushOpenIntent(intent)
